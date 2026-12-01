@@ -1,11 +1,17 @@
-from .cv import CV, ExperienceEntry, manage_addCV, manage_addExperienceEntry
-
+from .cv import (
+    CV,
+    ExperienceEntry,
+    manage_addCV,
+    manage_addCVForm,
+    manage_addExperienceEntry,
+    manage_addExperienceEntryForm,
+)
 
 def initialize(context):
     context.registerClass(
         CV,
         constructors=(
-            cv_add_form_wrapper,
+            manage_addCVForm,
             manage_addCV,
         ),
         icon=None,
@@ -13,16 +19,8 @@ def initialize(context):
     context.registerClass(
         ExperienceEntry,
         constructors=(
-            entry_add_form_wrapper,
+            manage_addExperienceEntryForm,
             manage_addExperienceEntry,
         ),
         icon=None,
     )
-
-
-def cv_add_form_wrapper(self, REQUEST=None):
-    return self.manage_addCVForm(self, REQUEST)
-
-
-def entry_add_form_wrapper(self, REQUEST=None):
-    return self.manage_addExperienceEntryForm(self, REQUEST)

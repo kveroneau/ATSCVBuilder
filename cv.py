@@ -68,10 +68,7 @@ class ExperienceEntry(SimpleItem):
     def bullet_list(self) -> list[str]:
         return [_normalize(b.lstrip("-*• ")) for b in _split_lines(self.bullets_text)]
 
-
-def manage_addExperienceEntryForm(self, REQUEST=None):
-    return PageTemplateFile("www/addEntry.zpt", globals())(self, REQUEST)
-
+manage_addExperienceEntryForm = PageTemplateFile("www/addEntry.zpt", globals())
 
 def manage_addExperienceEntry(
     self,
@@ -334,9 +331,7 @@ class CV(Folder):
         return self.parser_report(REQUEST=REQUEST)
 
 
-def manage_addCVForm(self, REQUEST=None):
-    return PageTemplateFile("www/addCV.zpt", globals())(self, REQUEST)
-
+manage_addCVForm = PageTemplateFile("www/addCV.zpt", globals())
 
 def manage_addCV(
     self,
