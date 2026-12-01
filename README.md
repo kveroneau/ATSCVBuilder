@@ -10,6 +10,8 @@ I will ensure that it works as well, as I will be using this Zope Product myself
 
 It is very openly licensed under the **MIT License**, so feel free to use it however you please.
 
+[Personal Blog Post](https://iamkevin.ca/blog-posts/announcing-ats-cv-builder)
+
 ## Installation
 
 This is a Python egg Compatible deployment, so you can either manually `pip install` this, or add it to a site's `requirements.txt` file:
