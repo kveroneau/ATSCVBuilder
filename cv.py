@@ -189,11 +189,13 @@ class CV(Folder):
         contact_parts = [
             part
             for part in (
-                _normalize(self.location),
-                _normalize(self.phone),
-                _normalize(self.email),
+                [
+                    _normalize(self.location),
+                    _normalize(self.phone),
+                    _normalize(self.email),
+                ]
+                + [_normalize(u) for u in _split_lines(self.links_text)]
             )
-            + [_normalize(u) for u in _split_lines(self.links_text)]
             if part
         ]
         if contact_parts:
