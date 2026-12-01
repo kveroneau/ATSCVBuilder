@@ -1,0 +1,28 @@
+<h1 tal:replace="structure here/manage_page_header|nothing">Header</h1>
+<h2 tal:replace="structure here/manage_tabs|nothing">Tabs</h2>
+
+<div tal:define="report here/analyze_docx_bytes">
+  <p>
+    <strong>Generated .docx size:</strong> <span tal:replace="report/byte_length">0</span> bytes |
+    <strong>Extracted characters:</strong> <span tal:replace="report/char_count">0</span> |
+    <a href="download_docx">Download .docx</a>
+  </p>
+
+  <h3>Contact &amp; Link Extraction</h3>
+  <ul>
+    <li><strong>Emails:</strong> <span tal:replace="python:', '.join(report['emails']) or 'NONE'">NONE</span></li>
+    <li><strong>Phones:</strong> <span tal:replace="python:', '.join(report['phones']) or 'NONE'">NONE</span></li>
+    <li><strong>URLs:</strong> <span tal:replace="python:', '.join(report['urls']) or 'NONE'">NONE</span></li>
+  </ul>
+
+  <h3>Layout &amp; Parser Warnings</h3>
+  <ul tal:condition="report/warnings">
+    <li tal:repeat="w report/warnings" tal:content="w">Warning</li>
+  </ul>
+  <p tal:condition="not:report/warnings">No structural layout warnings detected.</p>
+
+  <h3>Linear Extracted Text Stream</h3>
+  <pre tal:content="report/flat_text">Extracted text</pre>
+</div>
+
+<h3 tal:replace="structure here/manage_page_footer|nothing">Footer</h3>

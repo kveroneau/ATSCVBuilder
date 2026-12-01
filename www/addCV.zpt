@@ -1,0 +1,20 @@
+<h1 tal:replace="structure here/manage_page_header|nothing">Header</h1>
+<h2 tal:define="form_title string:Add ATS CV Builder"
+    tal:replace="structure here/manage_form_title|nothing">Form Title</h2>
+
+<form action="manage_addCV" method="post">
+  <p><label>Object ID:<br /><input type="text" name="id" size="30" required="required" /></label></p>
+  <p><label>Full Name:<br /><input type="text" name="full_name" size="50" /></label></p>
+  <p><label>Location:<br /><input type="text" name="location" size="50" /></label></p>
+  <p><label>Phone:<br /><input type="text" name="phone" size="30" /></label></p>
+  <p><label>Email:<br /><input type="text" name="email" size="50" /></label></p>
+  <p><label>Links (one per line):<br /><textarea name="links_text" rows="3" cols="60"></textarea></label></p>
+  <p><label>Summary:<br /><textarea name="summary" rows="4" cols="60"></textarea></label></p>
+  <p><label>Technical Skills (one category line per row, e.g. <code>Linux &amp; OS: Debian, RHEL</code>):<br />
+     <textarea name="skills_text" rows="6" cols="60"></textarea></label></p>
+  <p><label>Education (one entry per line):<br />
+     <textarea name="education_text" rows="4" cols="60"></textarea></label></p>
+  <p><input type="submit" value="Create CV" /></p>
+</form>
+
+<h3 tal:replace="structure here/manage_page_footer|nothing">Footer</h3>

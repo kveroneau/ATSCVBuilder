@@ -1,0 +1,11 @@
+# ATS Compatible CV Builder
+
+This is a Zope 6 compatible Product built using Gemini's AI.
+
+This allows you to either self-host your CV locally on your network within a private Zope instance, or you can host it on a public Zope Instance, and either make the the CV itself public or not, using Zope permissions of course.
+
+This **Zope Product** was built using assistance from Gemini during a heated moment, so it was built in haste.
+
+I will ensure that it works as well, as I will be using this Zope Product myself to manage my CV, and to generate an ATS compatible `.docx` document using it.
+
+It is very openly licensed under the **MIT License**, so feel free to use it however you please.
