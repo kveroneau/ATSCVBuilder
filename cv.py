@@ -265,22 +265,25 @@ class CV(Folder):
                     if txt:
                         hf_lines.append(f"[S{idx} {kind}] {txt}")
 
+
+        w_ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
         body_lines = []
         table_count = 0
         body = doc.element.body
         for child in body.iterchildren():
             tag = child.tag.rsplit("}", 1)[-1]
             if tag == "p":
-                txt = _normalize("".join(child.itertext()))
+                run_texts = [t.text for t in child.findall(f".//{w_ns}t") if t.text]
+                txt = _normalize("".join(run_texts))
                 if txt:
                     body_lines.append(txt)
             elif tag == "tbl":
                 table_count += 1
                 row_texts = []
-                for tr in child.findall(".//{http://schemas.openxmlformats.org/wordprocessingml/2006/main}tr"):
+                for tr in child.findall(f".//{w_ns}tr"):
                     cells = [
-                        _normalize("".join(tc.itertext()))
-                        for tc in tr.findall("./{http://schemas.openxmlformats.org/wordprocessingml/2006/main}tc")
+                        _normalize("".join(t.text for t in tc.findall(f".//{w_ns}t") if t.text))
+                        for tc in tr.findall(f"./{w_ns}tc")
                     ]
                     if any(cells):
                         row_texts.append(" | ".join(cells))

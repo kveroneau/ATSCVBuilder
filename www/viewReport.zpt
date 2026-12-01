@@ -22,7 +22,7 @@
   <p tal:condition="not:report/warnings">No structural layout warnings detected.</p>
 
   <h3>Linear Extracted Text Stream</h3>
-  <pre tal:content="report/flat_text">Extracted text</pre>
+  <pre style="white-space: pre-wrap;" tal:content="report/flat_text">Extracted text</pre>
 </div>
 
 <h3 tal:replace="structure here/manage_page_footer|nothing">Footer</h3>
