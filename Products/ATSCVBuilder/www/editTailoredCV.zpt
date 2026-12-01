@@ -1,0 +1,23 @@
+<h1 tal:replace="structure here/manage_page_header|nothing">Header</h1>
+<h2 tal:replace="structure here/manage_tabs|nothing">Tabs</h2>
+
+<form action="manage_edit" method="post">
+  <p><label>Target Role:<br /><input type="text" name="target_role" size="50" tal:attributes="value here/target_role" /></label></p>
+  <p><label>Target Company:<br /><input type="text" name="target_company" size="50" tal:attributes="value here/target_company" /></label></p>
+  <p><label>Headline Override:<br /><input type="text" name="headline_override" size="50" tal:attributes="value here/headline_override" /></label></p>
+  <p><label>Summary Override (blank = inherit master summary):<br />
+     <textarea name="summary_override" rows="4" cols="65" tal:content="here/summary_override"></textarea></label></p>
+  <p><label>Include / Prioritize Tags (comma-separated):<br />
+     <input type="text" name="include_tags" size="50" tal:attributes="value here/include_tags" /></label></p>
+  <p><label>Exclude Tags (comma-separated):<br />
+     <input type="text" name="exclude_tags" size="50" tal:attributes="value here/exclude_tags" /></label></p>
+  <p><label>Extra Role-Specific Skills (one per line):<br />
+     <textarea name="extra_skills_text" rows="4" cols="65" tal:content="here/extra_skills_text"></textarea></label></p>
+  <p><label>Target Job Description:<br />
+     <textarea name="job_description" rows="8" cols="65" tal:content="here/job_description"></textarea></label></p>
+  <p><input type="submit" value="Save Variant" /></p>
+</form>
+
+<p><a href="download_docx">Download Tailored .docx</a> | <a href="parser_report">Run Parser &amp; Keyword Check</a></p>
+
+<h3 tal:replace="structure here/manage_page_footer|nothing">Footer</h3>

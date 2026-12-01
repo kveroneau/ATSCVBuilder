@@ -1,0 +1,23 @@
+<h1 tal:replace="structure here/manage_page_header|nothing">Header</h1>
+<h2 tal:define="form_title string:Add Tailored CV Variant"
+    tal:replace="structure here/manage_form_title|nothing">Form Title</h2>
+
+<form action="manage_addTailoredCV" method="post">
+  <p><label>Object ID (e.g. <code>acme-devops-2026</code>):<br /><input type="text" name="id" size="35" required="required" /></label></p>
+  <p><label>Target Role:<br /><input type="text" name="target_role" size="50" /></label></p>
+  <p><label>Target Company:<br /><input type="text" name="target_company" size="50" /></label></p>
+  <p><label>Headline Override (defaults to Target Role if blank):<br /><input type="text" name="headline_override" size="50" /></label></p>
+  <p><label>Summary Override (leave blank to inherit master CV summary):<br />
+     <textarea name="summary_override" rows="4" cols="65"></textarea></label></p>
+  <p><label>Include / Prioritize Tags (comma-separated, e.g. <code>linux, devops, ansible</code>):<br />
+     <input type="text" name="include_tags" size="50" /></label></p>
+  <p><label>Exclude Tags (comma-separated):<br />
+     <input type="text" name="exclude_tags" size="50" /></label></p>
+  <p><label>Extra Role-Specific Skills (prepended above inherited skills, one per line):<br />
+     <textarea name="extra_skills_text" rows="4" cols="65"></textarea></label></p>
+  <p><label>Target Job Description (used for keyword gap checking):<br />
+     <textarea name="job_description" rows="8" cols="65"></textarea></label></p>
+  <p><input type="submit" value="Create Tailored Variant" /></p>
+</form>
+
+<h3 tal:replace="structure here/manage_page_footer|nothing">Footer</h3>

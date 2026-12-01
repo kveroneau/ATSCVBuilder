@@ -1,0 +1,30 @@
+<h1 tal:replace="structure here/manage_page_header|nothing">Header</h1>
+<h2 tal:replace="structure here/manage_tabs|nothing">Tabs</h2>
+
+<div tal:define="report here/analyze_docx_bytes">
+  <p>
+    <strong>Target:</strong> <span tal:replace="here/title">Variant</span> |
+    <strong>.docx size:</strong> <span tal:replace="report/byte_length">0</span> bytes |
+    <strong>Characters:</strong> <span tal:replace="report/char_count">0</span> |
+    <a href="download_docx">Download Tailored .docx</a>
+  </p>
+
+  <h3>Job Description Keyword Check</h3>
+  <p><strong>Matched Terms:</strong>
+     <span tal:replace="python:', '.join(report['jd_matched']) or 'None (paste a Job Description in Edit Variant)'">None</span>
+  </p>
+  <p><strong>Missing Terms from JD:</strong>
+     <span tal:replace="python:', '.join(report['jd_missing']) or 'None'">None</span>
+  </p>
+
+  <h3>Layout &amp; Parser Warnings</h3>
+  <ul tal:condition="report/warnings">
+    <li tal:repeat="w report/warnings" tal:content="w">Warning</li>
+  </ul>
+  <p tal:condition="not:report/warnings">No structural layout warnings detected.</p>
+
+  <h3>Tailored Linear Extracted Text Stream</h3>
+  <pre style="white-space: pre-wrap;" tal:content="report/flat_text">Extracted text</pre>
+</div>
+
+<h3 tal:replace="structure here/manage_page_footer|nothing">Footer</h3>
