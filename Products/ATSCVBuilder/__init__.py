@@ -1,11 +1,14 @@
 from .cv import (
     CV,
     ExperienceEntry,
+    JobApplication,
     TailoredCV,
     manage_addCV,
     manage_addCVForm,
     manage_addExperienceEntry,
     manage_addExperienceEntryForm,
+    manage_addJobApplication,
+    manage_addJobApplicationForm,
     manage_addTailoredCV,
     manage_addTailoredCVForm,
 )
@@ -33,6 +36,14 @@ def initialize(context):
         constructors=(
             manage_addTailoredCVForm,
             manage_addTailoredCV,
+        ),
+        icon=None,
+    )
+    context.registerClass(
+        JobApplication,
+        constructors=(
+            manage_addJobApplicationForm,
+            manage_addJobApplication,
         ),
         icon=None,
     )

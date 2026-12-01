@@ -107,6 +107,182 @@ def _extract_jd_keywords(job_description: str, resume_text: str) -> dict[str, li
         "missing": missing[:40],
     }
 
+def _find_ancestor_cv(context):
+    """Walk acquisition parents until an 'ATS CV Builder' folder is found."""
+    obj = aq_inner(context)
+    while obj is not None:
+        if getattr(obj, "meta_type", "") == "ATS CV Builder":
+            return obj
+        obj = aq_parent(obj)
+    return None
+
+APPLICATION_STAGES = (
+    "Wishlist",
+    "Applied",
+    "Screening",
+    "Interview",
+    "Offer",
+    "Rejected",
+    "Withdrawn",
+)
+
+
+@implementer(ISimpleItem)
+class JobApplication(SimpleItem):
+    """
+    Tracks a single job application, recruiter/hiring contact, job URL,
+    progression stage, and reference to the submitted TailoredCV object.
+    """
+
+    meta_type = "Job Application"
+
+    manage_options = (
+        {"label": "Edit Application", "action": "manage_editForm"},
+        {"label": "Undo", "action": "manage_UndoForm"},
+        {"label": "View", "action": "index_html"},
+    )
+
+    def __init__(
+        self,
+        id,
+        title="",
+        company="",
+        role_title="",
+        job_url="",
+        contact_name="",
+        contact_info="",
+        status="Applied",
+        applied_date="",
+        tailored_cv_id="",
+        notes="",
+    ):
+        self.id = id
+        self.company = _normalize(company)
+        self.role_title = _normalize(role_title)
+        self.title = (
+            _normalize(title)
+            or f"{self.company} - {self.role_title}".strip(" -")
+            or id
+        )
+        self.job_url = _normalize(job_url)
+        self.contact_name = _normalize(contact_name)
+        self.contact_info = _normalize(contact_info)
+        self.status = status if status in APPLICATION_STAGES else "Applied"
+        self.applied_date = _normalize(applied_date)
+        self.tailored_cv_id = _normalize(tailored_cv_id)
+        self.notes = (notes or "").strip()
+
+    manage_editForm = PageTemplateFile("www/editApplication.zpt", globals())
+
+    def available_stages(self) -> tuple[str, ...]:
+        return APPLICATION_STAGES
+
+    def available_tailored_cvs(self) -> list["TailoredCV"]:
+        cv_root = _find_ancestor_cv(self)
+        if cv_root is None:
+            return []
+        return cv_root.tailored_cv_variants()
+
+    def get_submitted_cv(self):
+        """Resolve the linked TailoredCV object anywhere under the ancestor CV folder."""
+        if not self.tailored_cv_id:
+            return None
+        cv_root = _find_ancestor_cv(self)
+        if cv_root is None:
+            return None
+        for variant in cv_root.tailored_cv_variants():
+            if variant.getId() == self.tailored_cv_id:
+                return variant
+        return None
+
+    def manage_edit(
+        self,
+        title="",
+        company="",
+        role_title="",
+        job_url="",
+        contact_name="",
+        contact_info="",
+        status="Applied",
+        applied_date="",
+        tailored_cv_id="",
+        notes="",
+        REQUEST=None,
+    ):
+        """Update job application details and progression status."""
+        self.company = _normalize(company)
+        self.role_title = _normalize(role_title)
+        self.job_url = _normalize(job_url)
+        self.contact_name = _normalize(contact_name)
+        self.contact_info = _normalize(contact_info)
+        self.status = status if status in APPLICATION_STAGES else self.status
+        self.applied_date = _normalize(applied_date)
+        self.tailored_cv_id = _normalize(tailored_cv_id)
+        self.notes = (notes or "").strip()
+        self.title = (
+            _normalize(title)
+            or f"{self.company} - {self.role_title}".strip(" -")
+            or self.id
+        )
+        if REQUEST is not None:
+            REQUEST.RESPONSE.redirect(
+                self.absolute_url() + "/manage_editForm?manage_tabs_message=Saved"
+            )
+
+    def set_status(self, status: str, REQUEST=None):
+        """Quick-update progression status directly from the Applications overview table."""
+        if status in APPLICATION_STAGES:
+            self.status = status
+        if REQUEST is not None:
+            parent = aq_parent(aq_inner(self))
+            target = parent.absolute_url() + "/applications_view" if parent else self.absolute_url()
+            REQUEST.RESPONSE.redirect(target)
+
+    def index_html(self, REQUEST=None):
+        return self.manage_editForm(REQUEST=REQUEST)
+
+
+manage_addJobApplicationForm = PageTemplateFile("www/addApplication.zpt", globals())
+
+
+def manage_addJobApplication(
+    self,
+    id,
+    title="",
+    company="",
+    role_title="",
+    job_url="",
+    contact_name="",
+    contact_info="",
+    status="Applied",
+    applied_date="",
+    tailored_cv_id="",
+    notes="",
+    REQUEST=None,
+):
+    """Create a new JobApplication inside a CV folder or sub-folder."""
+    cv_root = _find_ancestor_cv(self)
+    if cv_root is None:
+        raise ValueError("Job Application must be added inside an ATS CV Builder folder.")
+    obj_id = _normalize(id)
+    if not obj_id:
+        raise ValueError("An object ID is required.")
+    obj = JobApplication(
+        obj_id,
+        title=title,
+        company=company,
+        role_title=role_title,
+        job_url=job_url,
+        contact_name=contact_name,
+        contact_info=contact_info,
+        status=status,
+        applied_date=applied_date,
+        tailored_cv_id=tailored_cv_id,
+        notes=notes,
+    )
+    self._setObject(obj_id, obj)
+    if REQUEST is not None:
+        REQUEST.RESPONSE.redirect(cv_root.absolute_url() + "/applications_view")
 
 @implementer(ISimpleItem)
 class TailoredCV(SimpleItem):
@@ -461,6 +637,7 @@ class CV(Folder):
 
     manage_options = (
         {"label": "Edit CV", "action": "manage_editForm"},
+        {"label": "Applications", "action": "applications_view"},
         {"label": "Parser Test", "action": "parser_report"},
         {"label": "Contents", "action": "manage_main"},
         {"label": "View", "action": "index_html"},
@@ -690,6 +867,46 @@ class CV(Folder):
     def index_html(self, REQUEST=None):
         """Default public/ZMI view redirects to the parser verification report."""
         return self.parser_report(REQUEST=REQUEST)
+
+    applications_view = PageTemplateFile("www/viewApplications.zpt", globals())
+
+    def tailored_cv_variants(self) -> list["TailoredCV"]:
+        """Return all TailoredCV variants inside this CV folder (and sub-folders)."""
+        found = []
+        for _, obj in self.objectItems():
+            if getattr(obj, "meta_type", "") == "Tailored CV Variant":
+                found.append(obj)
+            elif getattr(obj, "isPrincipiaFolderish", False) and hasattr(obj, "objectItems"):
+                for _, sub in obj.objectItems():
+                    if getattr(sub, "meta_type", "") == "Tailored CV Variant":
+                        found.append(sub)
+        return found
+
+    def job_applications(self, status_filter: str = "") -> list["JobApplication"]:
+        """
+        Return JobApplication objects inside this CV folder, optionally filtered
+        by status ('ACTIVE' for open pipeline stages, or an exact stage name).
+        """
+        apps = [
+            obj
+            for _, obj in self.objectItems()
+            if getattr(obj, "meta_type", "") == "Job Application"
+        ]
+        filt = _normalize(status_filter)
+        if not filt or filt.upper() == "ALL":
+            return apps
+        if filt.upper() == "ACTIVE":
+            closed = {"Rejected", "Withdrawn"}
+            return [a for a in apps if a.status not in closed]
+        return [a for a in apps if a.status.lower() == filt.lower()]
+
+    def application_status_counts(self) -> dict[str, int]:
+        """Return counts per progression stage for quick summary badges."""
+        counts = {stage: 0 for stage in APPLICATION_STAGES}
+        for app in self.job_applications():
+            if app.status in counts:
+                counts[app.status] += 1
+        return counts
 
 
 manage_addCVForm = PageTemplateFile("www/addCV.zpt", globals())

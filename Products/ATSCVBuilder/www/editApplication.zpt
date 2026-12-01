@@ -1,0 +1,39 @@
+<h1 tal:replace="structure here/manage_page_header|nothing">Header</h1>
+<h2 tal:replace="structure here/manage_tabs|nothing">Tabs</h2>
+
+<form action="manage_edit" method="post">
+  <p><label>Company Name:<br /><input type="text" name="company" size="50" tal:attributes="value here/company" /></label></p>
+  <p><label>Role / Position Title:<br /><input type="text" name="role_title" size="50" tal:attributes="value here/role_title" /></label></p>
+  <p><label>Job Posting URL:<br /><input type="url" name="job_url" size="65" tal:attributes="value here/job_url" /></label>
+     <span tal:condition="here/job_url"> [<a target="_blank" rel="noopener" tal:attributes="href here/job_url">Open Posting</a>]</span></p>
+  <p><label>Progression Status:<br />
+    <select name="status">
+      <option tal:repeat="st here/available_stages"
+              tal:attributes="value st; selected python:st == here.status"
+              tal:content="st">Status</option>
+    </select>
+  </label></p>
+  <p><label>Date Applied / Updated:<br /><input type="text" name="applied_date" size="20" tal:attributes="value here/applied_date" /></label></p>
+  <p><label>Submitted Tailored CV Variant:<br />
+    <select name="tailored_cv_id">
+      <option value="">-- None / Master CV --</option>
+      <option tal:repeat="cv here/available_tailored_cvs"
+              tal:attributes="value cv/getId; selected python:cv.getId() == here.tailored_cv_id"
+              tal:content="python:f'{cv.getId()} ({cv.title})'">variant</option>
+    </select>
+  </label></p>
+  <p tal:define="sub here/get_submitted_cv" tal:condition="sub">
+    <strong>Linked CV Actions:</strong>
+    <a tal:attributes="href string:${sub/absolute_url}/manage_editForm">Edit Variant</a> |
+    <a tal:attributes="href string:${sub/absolute_url}/parser_report">Parser &amp; JD Check</a> |
+    <a tal:attributes="href string:${sub/absolute_url}/download_docx">Download Submitted .docx</a>
+  </p>
+  <p><label>Contact Name:<br /><input type="text" name="contact_name" size="45" tal:attributes="value here/contact_name" /></label></p>
+  <p><label>Contact Info:<br /><input type="text" name="contact_info" size="55" tal:attributes="value here/contact_info" /></label></p>
+  <p><label>Notes / Interview Log:<br /><textarea name="notes" rows="5" cols="65" tal:content="here/notes"></textarea></label></p>
+  <p><input type="submit" value="Save Application" /></p>
+</form>
+
+<p><a tal:attributes="href string:${here/aq_parent/absolute_url}/applications_view">Back to All Applications</a></p>
+
+<h3 tal:replace="structure here/manage_page_footer|nothing">Footer</h3>

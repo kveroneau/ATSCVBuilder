@@ -1,0 +1,38 @@
+<h1 tal:replace="structure here/manage_page_header|nothing">Header</h1>
+<h2 tal:define="form_title string:Add Job Application"
+    tal:replace="structure here/manage_form_title|nothing">Form Title</h2>
+
+<form action="manage_addJobApplication" method="post">
+  <p><label>Object ID (e.g. <code>app-acme-2026-12</code>):<br /><input type="text" name="id" size="35" required="required" /></label></p>
+  <p><label>Company Name:<br /><input type="text" name="company" size="50" required="required" /></label></p>
+  <p><label>Role / Position Title:<br /><input type="text" name="role_title" size="50" /></label></p>
+  <p><label>Job Posting URL:<br /><input type="url" name="job_url" size="65" placeholder="https://..." /></label></p>
+  <p><label>Progression Status:<br />
+    <select name="status">
+      <option value="Wishlist">Wishlist</option>
+      <option value="Applied" selected="selected">Applied</option>
+      <option value="Screening">Screening</option>
+      <option value="Interview">Interview</option>
+      <option value="Offer">Offer</option>
+      <option value="Rejected">Rejected</option>
+      <option value="Withdrawn">Withdrawn</option>
+    </select>
+  </label></p>
+  <p><label>Date Applied / Updated (YYYY-MM-DD):<br /><input type="text" name="applied_date" size="20" placeholder="2026-12-01" /></label></p>
+  <p><label>Submitted Tailored CV Variant:<br />
+    <select name="tailored_cv_id"
+            tal:define="cv_parents python:[p for p in request.get('PARENTS', []) if hasattr(p, 'tailored_cv_variants')];
+                        variants python:cv_parents[0].tailored_cv_variants() if cv_parents else []">
+      <option value="">-- None / Master CV --</option>
+      <option tal:repeat="cv variants"
+              tal:attributes="value cv/getId"
+              tal:content="python:f'{cv.getId()} ({cv.title})'">variant</option>
+    </select>
+  </label></p>
+  <p><label>Contact Name (Recruiter / Hiring Manager):<br /><input type="text" name="contact_name" size="45" /></label></p>
+  <p><label>Contact Info (Email / Phone / LinkedIn):<br /><input type="text" name="contact_info" size="55" /></label></p>
+  <p><label>Notes / Interview Log:<br /><textarea name="notes" rows="5" cols="65"></textarea></label></p>
+  <p><input type="submit" value="Save Application" /></p>
+</form>
+
+<h3 tal:replace="structure here/manage_page_footer|nothing">Footer</h3>

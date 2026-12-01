@@ -1,0 +1,80 @@
+<h1 tal:replace="structure here/manage_page_header|nothing">Header</h1>
+<h2 tal:replace="structure here/manage_tabs|nothing">Tabs</h2>
+
+<div tal:define="current_filter python:request.get('status', 'ALL');
+                 counts here/application_status_counts;
+                 apps python:here.job_applications(status_filter=current_filter)">
+
+  <p>
+    <strong>Filter by Status:</strong>
+    <a href="?status=ALL">All</a> |
+    <a href="?status=ACTIVE">Active Pipeline</a> |
+    <span tal:repeat="item counts/items">
+      <a tal:define="stage python:item[0]; count python:item[1]"
+         tal:attributes="href string:?status=${stage}"
+         tal:content="python:f'{stage} ({count})'">Stage (0)</a>
+      <span tal:condition="not:repeat/item/end"> | </span>
+    </span>
+  </p>
+
+  <p>
+    Showing <strong tal:content="python:len(apps)">0</strong> application(s)
+    (Filter: <code tal:content="current_filter">ALL</code>) &mdash;
+    <a href="manage_addProduct/ATSCVBuilder/manage_addJobApplicationForm">+ Log New Application</a>
+  </p>
+
+  <table border="1" cellpadding="6" cellspacing="0" width="100%" tal:condition="apps">
+    <thead>
+      <tr>
+        <th align="left">Company &amp; Role</th>
+        <th align="left">Status</th>
+        <th align="left">Date</th>
+        <th align="left">Submitted CV</th>
+        <th align="left">Contact</th>
+        <th align="left">Posting</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr tal:repeat="app apps">
+        <td>
+          <a tal:attributes="href string:${app/absolute_url}/manage_editForm">
+            <strong tal:content="app/company">Company</strong>
+          </a><br />
+          <span tal:content="app/role_title">Role</span>
+        </td>
+        <td>
+          <form tal:attributes="action string:${app/absolute_url}/set_status" method="post" style="margin:0;">
+            <select name="status" onchange="this.form.submit()">
+              <option tal:repeat="st app/available_stages"
+                      tal:attributes="value st; selected python:st == app.status"
+                      tal:content="st">Status</option>
+            </select>
+          </form>
+        </td>
+        <td tal:content="app/applied_date">2026-12-01</td>
+        <td tal:define="sub app/get_submitted_cv">
+          <span tal:condition="sub">
+            <a tal:attributes="href string:${sub/absolute_url}/parser_report"
+               tal:content="sub/getId">variant-id</a>
+            (<a tal:attributes="href string:${sub/absolute_url}/download_docx">.docx</a>)
+          </span>
+          <span tal:condition="not:sub"
+                tal:content="python:app.tailored_cv_id or 'Master CV'">Master CV</span>
+        </td>
+        <td>
+          <span tal:content="app/contact_name">Contact</span><br />
+          <small tal:content="app/contact_info">Info</small>
+        </td>
+        <td>
+          <a tal:condition="app/job_url" target="_blank" rel="noopener"
+             tal:attributes="href app/job_url">Job Link</a>
+          <span tal:condition="not:app/job_url">&mdash;</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p tal:condition="not:apps">No job applications match this filter yet.</p>
+</div>
+
+<h3 tal:replace="structure here/manage_page_footer|nothing">Footer</h3>
