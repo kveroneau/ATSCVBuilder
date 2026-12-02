@@ -11,6 +11,9 @@ I will ensure that it works as well, as I will be using this Zope Product myself
 It is very openly licensed under the **MIT License**, so feel free to use it however you please.
 
 [Personal Blog Post](https://iamkevin.ca/blog-posts/announcing-ats-cv-builder)
+[Personal Project Page](https://iamkevin.ca/projects/ats-cv-builder)
+
+In the above personal project page on my website, you can find an installation video made via the critically aclaimed Asciinema, and a full-motion screen video capture of the Zope Product being used.
 
 ## Installation
 
