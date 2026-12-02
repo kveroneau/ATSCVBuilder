@@ -7,7 +7,9 @@ from OFS.SimpleItem import SimpleItem
 from Products.PageTemplates.PageTemplateFile import PageTemplateFile
 from zope.interface import implementer
 from OFS.interfaces import IFolder, ISimpleItem
-
+from OFS.role import RoleManager
+from AccessControl import ClassSecurityInfo
+from AccessControl.Permissions import view_management_screens
 
 _TAG_PREFIX_RE = re.compile(r"^\[([^\]]+)\]\s*(.+)$")
 
@@ -142,6 +144,8 @@ class JobApplication(SimpleItem):
         {"label": "View", "action": "index_html"},
     )
 
+    security = ClassSecurityInfo()
+
     def __init__(
         self,
         id,
@@ -172,6 +176,7 @@ class JobApplication(SimpleItem):
         self.tailored_cv_id = _normalize(tailored_cv_id)
         self.notes = (notes or "").strip()
 
+    security.declareProtected(view_management_screens, 'manage_editForm')
     manage_editForm = PageTemplateFile("www/editApplication.zpt", globals())
 
     def available_stages(self) -> tuple[str, ...]:
@@ -195,6 +200,7 @@ class JobApplication(SimpleItem):
                 return variant
         return None
 
+    security.declareProtected(view_management_screens, 'manage_edit')
     def manage_edit(
         self,
         title="",
@@ -229,6 +235,7 @@ class JobApplication(SimpleItem):
                 self.absolute_url() + "/manage_editForm?manage_tabs_message=Saved"
             )
 
+    security.declareProtected(view_management_screens, 'set_status')
     def set_status(self, status: str, REQUEST=None):
         """Quick-update progression status directly from the Applications overview table."""
         if status in APPLICATION_STAGES:
@@ -301,6 +308,8 @@ class TailoredCV(SimpleItem):
         {"label": "View", "action": "index_html"},
     )
 
+    security = ClassSecurityInfo()
+
     def __init__(
         self,
         id,
@@ -325,9 +334,12 @@ class TailoredCV(SimpleItem):
         self.extra_skills_text = extra_skills_text
         self.job_description = job_description
 
+    security.declareProtected(view_management_screens, 'manage_editForm')
     manage_editForm = PageTemplateFile("www/editTailoredCV.zpt", globals())
+    security.declareProtected(view_management_screens, 'parser_report')
     parser_report = PageTemplateFile("www/viewTailoredReport.zpt", globals())
 
+    security.declareProtected(view_management_screens, 'manage_edit')
     def manage_edit(
         self,
         title="",
@@ -641,7 +653,9 @@ class CV(Folder):
         {"label": "Parser Test", "action": "parser_report"},
         {"label": "Contents", "action": "manage_main"},
         {"label": "View", "action": "index_html"},
-    )
+    )+RoleManager.manage_options
+
+    security = ClassSecurityInfo()
 
     def __init__(
         self,
@@ -667,7 +681,9 @@ class CV(Folder):
         self.skills_text = skills_text
         self.education_text = education_text
 
+    security.declareProtected(view_management_screens, 'manage_editForm')
     manage_editForm = PageTemplateFile("www/editCV.zpt", globals())
+    security.declareProtected(view_management_screens, 'parser_report')
     parser_report = PageTemplateFile("www/viewReport.zpt", globals())
 
     def manage_edit(
